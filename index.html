@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rede de Cuidado — v0.8</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--ink:#203332;--muted:#657674;--teal:#286b65;--teal2:#dcece8;--cream:#f7f7f1;--line:#e2e9e5}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.crisis{background:#a34c45;color:#fff;text-align:center;font-size:13px;padding:7px 12px}
+header{background:#fff;border-bottom:1px solid var(--line)}.nav{max-width:1100px;margin:auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:750;display:flex;gap:10px;align-items:center}.mark{width:34px;height:34px;border-radius:11px;background:var(--teal);color:#fff;display:grid;place-items:center}
+nav button{border:0;background:none;color:var(--muted);padding:8px 12px;border-radius:9px;cursor:pointer;font:inherit}nav button.on,nav button:hover{background:var(--teal2);color:var(--teal)}
+main{max-width:1100px;margin:28px auto;padding:0 20px 50px}.page{display:none}.page.on{display:block}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.1;letter-spacing:-1.2px;margin:10px 0 14px}h2{font-size:24px;margin:0 0 6px}h3{font-size:17px;margin:20px 0 6px}
+.hero{background:linear-gradient(115deg,#e4f0eb,#f4f3e9);border:1px solid #dce9e3;border-radius:22px;padding:38px}.eyebrow{text-transform:uppercase;letter-spacing:1.4px;font-size:11px;font-weight:800;color:var(--teal)}
+.sub{color:var(--muted);margin:0}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;margin-top:16px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:14px}.f{display:flex;flex-direction:column;gap:5px}.f.full{grid-column:1/-1}
+label{font-size:13px;font-weight:650;color:#425653}input,select{width:100%;padding:10px 12px;border:1px solid #d7e1dc;border-radius:9px;font:inherit;background:#fff;color:var(--ink)}
+.check{display:flex;gap:8px;align-items:flex-start;font-weight:500}.check input{width:auto;margin-top:4px}.row{display:flex;gap:14px;flex-wrap:wrap}.hint{font-size:12px;color:var(--muted)}
+.btn{border:0;border-radius:10px;padding:10px 16px;font:600 14px inherit;cursor:pointer;background:var(--teal);color:#fff}.btn.sec{background:#fff;color:var(--teal);border:1px solid #b9d0c8}.btn.sm{padding:5px 9px;font-size:12px;border-radius:7px}.btn.gh{background:#fff;color:var(--muted);border:1px solid var(--line)}.btn:disabled{opacity:.45}
+.notice{background:#fff8e9;border:1px solid #f0dfbd;color:#755d32;padding:11px 14px;border-radius:10px;font-size:13px;margin:14px 0}
+.ok{background:#e6f2ec;border:1px solid #c9e0d4;color:#285c49;padding:12px;border-radius:10px;margin-top:14px}
+.tw{overflow:auto}table{width:100%;border-collapse:collapse;min-width:640px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);background:#fafbf9}
+.pill{display:inline-block;border-radius:99px;padding:3px 8px;font-size:11px;font-weight:700;background:#edf1ef}.pill.n{background:#fff0d9;color:#8a6226}.pill.g{background:#e2f0eb;color:var(--teal)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{background:#f8faf8;border:1px solid var(--line);border-radius:12px;padding:13px}.stat b{display:block;font-size:25px}.stat span{font-size:12px;color:var(--muted)}
+.empty{padding:20px;text-align:center;color:var(--muted);border:1px dashed #cbd8d1;border-radius:12px}
+body.online .geo{display:none}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#203332;color:#fff;padding:12px 18px;border-radius:12px;font-size:13px;display:none;z-index:9;max-width:90vw}
+@media(max-width:760px){.fg{grid-template-columns:1fr}.f.full{grid-column:auto}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="crisis" id="crisis">Em crise ou risco imediato? Ligue <b>188</b> (CVV, 24h, gratuito) ou <b>192</b> (SAMU).</div>
+<header><div class="nav"><div class="brand"><div class="mark">✳</div>Rede de Cuidado</div><nav id="nav"></nav></div></header>
+<main>
+<section class="page on" id="inicio"><div class="hero"><div class="eyebrow">Cuidado acessível • Sorocaba e região</div><h1>Um caminho mais simples até o cuidado psicológico.</h1><p class="sub" style="max-width:620px;font-size:17px">Aproximamos adultos com dificuldade financeira de profissionais de Psicologia com disponibilidade para atendimento gratuito ou a valor social. Também ajudamos com orientação social.</p><div class="row" style="margin-top:22px"><button class="btn" onclick="go('pedido')">Quero solicitar apoio</button><button class="btn sec" onclick="go('prof')">Sou profissional</button></div></div>
+<div class="notice"><strong>Importante:</strong> esta plataforma faz encaminhamento administrativo. Não é atendimento clínico nem serviço de emergência. Não escreva relatos de saúde nos campos.</div></section>
+
+<section class="page" id="pedido"><div class="eyebrow">Pessoa interessada</div><h2>Solicitar apoio</h2><p class="sub">Informe só o necessário. Não descreva diagnóstico nem relato clínico. Campos com * são obrigatórios.</p>
+<div class="panel"><form id="rf"><div class="fg">
+<div class="f"><label>Primeiro nome *</label><input name="first_name" required></div>
+<div class="f"><label>Faixa etária (maiores de 18 anos) *</label><select name="age_range" required><option value="">Selecione</option><option>18–24</option><option>25–34</option><option>35–44</option><option>45–59</option><option>60+</option></select></div>
+<div class="f geo"><label>Município</label><select name="city"><option>Sorocaba</option><option>Votorantim</option><option>Araçoiaba da Serra</option><option>Itu</option><option>Salto de Pirapora</option><option>Outro município da região</option></select></div>
+<div class="f geo"><label>Formato preferido</label><select name="format"><option>Online</option><option>Presencial</option><option>Indiferente</option></select></div>
+<div class="f"><label>Valor possível por sessão *</label><select name="budget_max" required><option value="">Selecione</option><option value="0">Gratuito</option><option value="15">Até R$ 15</option><option value="30">Até R$ 30</option><option value="50">Até R$ 50</option><option value="100">Até R$ 100</option></select></div>
+<div class="f"><label>Melhor período para atendimento *</label><select name="availability" required><option value="">Selecione</option><option>Manhã</option><option>Tarde</option><option>Noite</option><option>Flexível</option></select></div>
+<div class="f"><label>Precisa também de orientação social? (opcional)</label><select name="social"><option>Não</option><option>Sim — benefícios e documentos (CRAS, CadÚnico)</option><option>Sim — alimentação, moradia ou trabalho</option><option>Sim — outro assunto</option></select></div>
+<div class="f"><label>WhatsApp com DDD *</label><input name="contact" id="ct" type="tel" required placeholder="(15) 99999-9999"><span class="hint">Só a equipe vê. O profissional só recebe depois que você confirmar o encaminhamento.</span></div>
+<div class="f" id="emF"><label>E-mail *</label><input name="email" type="email" required><span class="hint">Usado para os avisos do seu encaminhamento.</span></div>
+<div class="f full"><label class="check"><input type="checkbox" name="consent" required> Autorizo o uso destes dados apenas para me encaminhar a um profissional e à orientação social, conforme a LGPD. Posso pedir a exclusão a qualquer momento.</label></div>
+</div><br><button class="btn" type="submit">Enviar solicitação</button></form><div class="ok" id="rok" style="display:none">Solicitação recebida. A equipe entrará em contato pelo contato informado.</div></div></section>
+
+<section class="page" id="paciente"><div class="eyebrow">Acompanhamento</div><h2>Seu encaminhamento</h2><div class="panel" id="pacBox"></div></section>
+<section class="page" id="prof"><div class="eyebrow">Rede de profissionais</div><h2>Área do profissional</h2>
+<div class="panel" id="profBox"></div></section>
+
+<section class="page" id="gestao"><div class="eyebrow">Administração</div><h2>Gestão do piloto</h2><div class="panel" id="admBox"></div></section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const URL_='https://qxazztcqqshbujnlexly.supabase.co',KEY='sb_publishable_QMFD5gWUVA0D5d2Ahi-ybQ_ptGkM07H';
+const db=supabase.createClient(URL_,KEY);
+const $=id=>document.getElementById(id);let me=null,cur='inicio',rec=false,tokenP=null;const ONLINE_ONLY=true;const STAFF=['admin','curador','assistente_social'];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uuid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const v=crypto.getRandomValues(new Uint8Array(1))[0]&15;return(c==='x'?v:(v&3|8)).toString(16)});
+const lbl=n=>n===0?'Gratuito':'Até R$ '+n;
+const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',4000)};
+const fail=(e,m)=>{console.error(e);toast((m||'Erro')+': '+(e.message||e))};
+function go(id){cur=id;$('crisis').style.display=(id==='inicio'||id==='pedido'||id==='paciente')?'block':'none';document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===id));renderNav();if(id==='prof')renderProf();if(id==='paciente')renderPaciente();if(id==='gestao')renderAdmin();scrollTo(0,0)}
+function renderNav(){const b=[['inicio','Início'],['pedido','Solicitar apoio'],['prof',me?'Meu painel':'Sou profissional']];if(me&&STAFF.includes(me.role))b.push(['gestao','Gestão']);
+$('nav').innerHTML=b.map(([i,t])=>`<button class="${cur===i?'on':''}" onclick="go('${i}')">${t}</button>`).join('')+(me?'<button onclick="db.auth.signOut()">Sair</button>':'')}
+db.auth.onAuthStateChange((ev,s)=>setTimeout(()=>{if(ev==='PASSWORD_RECOVERY'){rec=true;cur='prof'}setSession(s)},0));
+async function setSession(s){me=null;if(s){me={user:s.user};const {data:p}=await db.from('profiles').select('role').eq('id',s.user.id).maybeSingle();me.role=p?.role||'professional';
+if(me.role==='professional'){const {data}=await db.from('professionals').select('*').eq('user_id',s.user.id).maybeSingle();me.prof=data}
+if(cur==='prof'&&STAFF.includes(me.role)&&!rec)cur='gestao'}else if(cur==='gestao')cur='inicio';go(cur)}
+
+// Solicitação (pública)
+$('rf').addEventListener('submit',async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));delete d.consent;if(d.contact.replace(/\D/g,'').length<10)return toast('Informe um WhatsApp com DDD.');if(ONLINE_ONLY){d.format='Online';d.city='Não informado'}if(!d.email)delete d.email;d.budget_max=+d.budget_max;d.consent_at=new Date().toISOString();d.token=uuid();d.social_status=d.social==='Não'?null:'Pendente';
+const {error}=await db.from('requests').insert(d);if(error)return fail(error,'Não foi possível enviar');e.target.reset();const link=location.href.split('#')[0]+'#p='+d.token;$('rok').style.display='block';$('rok').innerHTML='<b>Solicitação recebida.</b> Guarde este link: é por ele que você acompanha o encaminhamento e confirma o profissional. Quem tiver o link vê o seu acompanhamento.<input readonly id="lk" value="'+link+'" onclick="this.select()" style="margin:8px 0"><button class="btn sm" type="button" onclick="navigator.clipboard.writeText($(\'lk\').value);toast(\'Link copiado\')">Copiar link</button>'});
+
+// Painel do paciente (link privado)
+function checkHash(){const m=location.hash.match(/^#p=([0-9a-f-]{36})$/i);if(m){tokenP=m[1];go('paciente')}}
+addEventListener('hashchange',checkHash);
+async function renderPaciente(){const b=$('pacBox');if(!tokenP){b.innerHTML='<div class="empty">Use o link que você recebeu ao enviar o pedido.</div>';return}
+const {data,error}=await db.rpc('patient_view',{t:tokenP});if(error||!data){b.innerHTML='<div class="empty">Link não encontrado. Confira se copiou o endereço completo.</div>';return}
+const m=data.matches[0];let h=`<p>Olá, <b>${esc(data.first_name)}</b>.</p>`;
+if(!m)h+=`<div class="notice">${data.waiting?'Encontramos um profissional compatível e aguardamos a resposta dele.':'Seu pedido está na fila e estamos buscando um profissional compatível.'} Volte a este link mais tarde.</div>`;
+else{h+=`<div class="panel" style="margin-top:0"><b>${esc(m.name)}</b> • CRP ${esc(m.crp)} ${m.verified?'<span class="pill g">CRP verificado</span>':''}<br><span class="sub">${esc(m.format)} • ${esc(m.city)} • ${m.prices.map(lbl).join(', ')}${m.solidary?' • sessão solidária de 30 min a cada '+m.solidary+' sessões':''}</span></div>`;
+if(m.status==='Profissional aceitou')h+=`<p>Este profissional aceitou receber você. Deseja seguir com ele? Se preferir outro, não precisa explicar.</p><div class="row"><button class="btn" onclick="pResp('${m.id}','seguir')">Quero seguir</button><button class="btn sec" onclick="pResp('${m.id}','outro')">Prefiro outro</button></div>`;
+else if(m.status==='Paciente confirmou')h+=`<div class="ok">Você confirmou. O profissional deve entrar em contato até <b>${new Date(+new Date(m.confirmed_at)+48*36e5).toLocaleString('pt-BR')}</b>, pelo contato que você informou.</div><p>Se vocês já conversaram, avise aqui:</p><button class="btn" onclick="pResp('${m.id}','contato')">Primeiro contato realizado</button>`;
+else h+='<div class="ok">Conexão confirmada. Desejamos uma boa caminhada.</div>'}
+b.innerHTML=h+'<p class="hint" style="margin-top:14px">As sessões acontecem diretamente com o profissional, fora desta plataforma. Se precisar de ajuda urgente, ligue 188 (CVV).</p>'}
+async function pResp(mid,c){const {error}=await db.rpc('patient_respond',{t:tokenP,m:mid,choice:c});if(error)return fail(error);renderPaciente()}
+
+// Área do profissional
+function renderProf(){const b=$('profBox');if(rec){b.innerHTML='<h3 style="margin-top:0">Definir nova senha</h3><div class="f" style="max-width:320px"><label>Nova senha (mín. 8 caracteres)</label><input id="np" type="password"></div><br><button class="btn" onclick="newPw()">Salvar nova senha</button>';return}
+if(!me){b.innerHTML=`<p class="sub">Entre ou crie sua conta para cadastrar sua disponibilidade e receber encaminhamentos.</p><div class="fg" style="margin-top:12px"><div class="f"><label>E-mail</label><input id="em" type="email" onkeydown="if(event.key==='Enter')auth('in')"></div><div class="f"><label>Senha (mín. 8 caracteres)</label><input id="pw" type="password" onkeydown="if(event.key==='Enter')auth('in')"></div></div><div class="row" style="margin-top:14px"><button class="btn" onclick="auth('in')">Entrar</button><button class="btn sec" onclick="auth('up')">Criar conta</button><button class="btn gh" onclick="forgot()">Esqueci minha senha</button></div>`;return}
+if(!me.prof){b.innerHTML=`<h3 style="margin-top:0">Complete seu cadastro</h3><div class="notice">Seu CRP será conferido pela equipe antes de você receber encaminhamentos.</div><form id="pf"><div class="fg">
+<div class="f"><label>Nome</label><input name="name" required></div><div class="f"><label>CRP</label><input name="crp" placeholder="06/00000" required></div>
+<div class="f geo"><label>Município de referência</label><select name="city"><option>Sorocaba</option><option>Votorantim</option><option>Araçoiaba da Serra</option><option>Itu</option><option>Atende toda a região online</option></select></div>
+<div class="f geo"><label>Formato oferecido</label><select name="format"><option>Online</option><option>Presencial</option><option>Online e presencial</option></select></div>
+<div class="f full"><label>Valores de sessão que você oferece (marque um ou mais)</label><div class="row">${[0,15,30,50,100].map(n=>`<label class="check"><input type="checkbox" name="prices" value="${n}"> ${lbl(n)}</label>`).join('')}</div></div>
+<div class="f"><label>Sessão solidária de 30 min (gratuita)</label><select name="solidary_every"><option value="">Não ofereço por enquanto</option><option value="4">1 a cada 4 sessões</option><option value="6">1 a cada 6</option><option value="8">1 a cada 8</option><option value="10">1 a cada 10</option></select></div>
+<div class="f"><label>Vagas sociais agora</label><select name="slots_left"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+<div class="f"><label>Disponibilidade</label><select name="availability"><option>Manhã</option><option>Tarde</option><option>Noite</option><option>Flexível</option></select></div></div><br><button class="btn" type="submit">Salvar cadastro</button></form>`;
+$('pf').addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(e.target),d=Object.fromEntries(fd);d.prices=fd.getAll('prices').map(Number);if(!d.prices.length)return toast('Marque pelo menos um valor.');d.solidary_every=d.solidary_every?+d.solidary_every:null;d.slots_left=+d.slots_left;d.user_id=me.user.id;if(ONLINE_ONLY){d.format='Online';d.city='Atende online'}
+const {error}=await db.from('professionals').insert(d);if(error)return fail(error);setSession((await db.auth.getSession()).data.session)});return}
+loadInbox()}
+async function auth(k){const email=$('em').value.trim(),password=$('pw').value;
+if(k==='up'){const {data,error}=await db.auth.signUp({email,password});if(error)return fail(error);if(!data.session)toast('Conta criada. Confirme o e-mail que enviamos e depois entre.')}
+else{const {error}=await db.auth.signInWithPassword({email,password});if(error)fail(error,'Não foi possível entrar')}}
+async function forgot(){const email=$('em').value.trim();if(!email)return toast('Digite seu e-mail no campo acima.');const o=location.protocol.startsWith('http')?{redirectTo:location.origin+location.pathname}:{};const {error}=await db.auth.resetPasswordForEmail(email,o);if(error)return fail(error);toast('Se o e-mail estiver cadastrado, enviamos um link para redefinir a senha.')}
+async function newPw(){const password=$('np').value;if(password.length<8)return toast('Mínimo de 8 caracteres.');const {error}=await db.auth.updateUser({password});if(error)return fail(error);rec=false;toast('Senha alterada com sucesso.');go('prof')}
+async function loadInbox(){const p=me.prof,b=$('profBox');
+const [inv,mt,rq]=await Promise.all([db.from('my_invitations').select('*').order('created_at',{ascending:false}),db.from('matches').select('id,request_id,patient_confirmed_at'),db.from('requests').select('*')]);
+const mm={};(mt.data||[]).forEach(m=>mm[m.id]={...m,r:(rq.data||[]).find(r=>r.id===m.request_id)});
+b.innerHTML=`<div class="row" style="justify-content:space-between"><div><b>${esc(p.name)}</b> • CRP ${esc(p.crp)} <span class="pill ${p.crp_verified?'g':'n'}">${p.crp_verified?'CRP verificado':'Aguardando verificação do CRP'}</span></div><div class="hint">Valores: ${p.prices.map(lbl).join(', ')} • Vagas: ${p.slots_left}${p.solidary_every?' • Sessão solidária: 1 a cada '+p.solidary_every:''}</div></div><h3>Encaminhamentos recebidos</h3>`+
+tbl(['Perfil','Status','Contato','Ação'],(inv.data||[]).map(i=>{const m=mm[i.match_id]||{},r=m.r,dl=m.patient_confirmed_at?new Date(+new Date(m.patient_confirmed_at)+48*36e5).toLocaleString('pt-BR'):'';return `<tr><td>${esc(i.city)} • ${esc(i.format)} • ${esc(i.availability)} • ${lbl(i.budget_max)}</td><td><span class="pill ${i.status==='Aguardando avaliação'?'n':'g'}">${esc(i.status)}</span>${i.status==='Paciente confirmou'?`<br><span class="hint">Contatar até ${dl}</span>`:''}</td><td>${r?esc(r.first_name)+' — '+esc(r.contact):'<span class="hint">Liberado após o paciente confirmar</span>'}</td><td>${i.status==='Aguardando avaliação'?`<button class="btn sm" onclick="resp('${i.match_id}','Profissional aceitou')">Aceitar</button> <button class="btn gh sm" onclick="resp('${i.match_id}','Não aceito')">Não posso</button>`:i.status==='Paciente confirmou'?`<button class="btn sm" onclick="resp('${i.match_id}','Conexão confirmada')">Primeiro contato realizado</button>`:''}</td></tr>`}))}
+async function resp(id,st){const {error}=await db.from('matches').update({status:st}).eq('id',id);if(error)return fail(error);loadInbox()}
+const tbl=(h,r)=>r.length?`<div class="tw"><table><thead><tr>${h.map(x=>'<th>'+x+'</th>').join('')}</tr></thead><tbody>${r.join('')}</tbody></table></div>`:'<div class="empty">Nada por aqui ainda.</div>';
+
+// Gestão (equipe)
+let A={};const DEAD=['Não aceito','Paciente prefere outro','Expirado'],ACT=['Aguardando avaliação','Profissional aceitou','Paciente confirmou'];
+const od=m=>m.status==='Paciente confirmou'&&m.patient_confirmed_at&&Date.now()>+new Date(m.patient_confirmed_at)+48*36e5;
+async function renderAdmin(){if(!me||!STAFF.includes(me.role)){$('admBox').innerHTML='<div class="empty">Acesso restrito.</div>';return}
+const soc=me.role==='assistente_social',E={data:[]};
+const [r,p,m]=await Promise.all([db.from('requests').select('*').order('created_at',{ascending:false}),soc?E:db.from('professionals').select('*'),soc?E:db.from('matches').select('*')]);
+if(r.error||p.error||m.error)return fail(r.error||p.error||m.error);A={r:r.data,p:p.data,m:m.data};
+if(!soc)for(const x of A.r)if(x.status==='Encaminhamento proposto'&&!A.m.some(k=>k.request_id===x.id&&!DEAD.includes(k.status))){await db.from('requests').update({status:'Nova'}).eq('id',x.id);x.status='Nova'}
+const socBtn=x=>x.social_status==='Pendente'?`<button class="btn gh sm" onclick="socialDone('${x.id}')">Orientada</button>`:'';
+const sp=x=>x.social_status?`<span class="pill ${x.social_status==='Pendente'?'n':'g'}">${esc(x.social_status)}</span> ${socBtn(x)}`:'—';
+if(soc){$('admBox').innerHTML='<h3 style="margin-top:0">Fila de orientação social</h3>'+tbl(['Pessoa','Contato','Demanda','Status'],A.r.filter(x=>x.social_status).map(x=>`<tr><td>${esc(x.first_name)}</td><td>${esc(x.contact)}</td><td>${esc(x.social)}</td><td>${sp(x)}</td></tr>`));return}
+const pn=id=>A.p.find(x=>x.id===id)?.name||'?',rn=id=>A.r.find(x=>x.id===id)?.first_name||'?';
+$('admBox').innerHTML=`<div class="stats"><div class="stat"><b>${A.r.length}</b><span>Solicitações</span></div><div class="stat"><b>${A.p.length}</b><span>Profissionais</span></div><div class="stat"><b>${A.m.length}</b><span>Encaminhamentos</span></div><div class="stat"><b>${A.m.filter(x=>x.status==='Conexão confirmada').length}</b><span>Conexões confirmadas</span></div></div>
+<h3>Solicitações</h3>`+tbl(['Pessoa','Contato','Município','Formato','Valor','Social','Status','Ação'],A.r.map(x=>`<tr><td>${esc(x.first_name)}</td><td>${esc(x.contact)}</td><td>${esc(x.city)}</td><td>${esc(x.format)}</td><td>${lbl(x.budget_max)}</td><td>${sp(x)}</td><td><span class="pill ${x.status==='Nova'?'n':'g'}">${esc(x.status)}</span></td><td>${x.status==='Nova'?`<button class="btn sm" onclick="match('${x.id}')">Buscar profissional</button>`:''} ${waBtn(x)}</td></tr>`))+
+`<h3>Profissionais</h3>`+tbl(['Nome','CRP','Município','Formato','Valores','Solidária','Vagas','CRP verificado'],A.p.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.crp)}</td><td>${esc(x.city)}</td><td>${esc(x.format)}</td><td>${x.prices.map(lbl).join(', ')}</td><td>${x.solidary_every?'1 a cada '+x.solidary_every:'—'}</td><td>${x.slots_left}</td><td><button class="btn ${x.crp_verified?'':'gh'} sm" onclick="verify('${x.id}',${!x.crp_verified})">${x.crp_verified?'Sim (desfazer)':'Marcar verificado'}</button></td></tr>`))+
+`<h3>Encaminhamentos</h3>`+tbl(['Solicitação','Profissional','Status','Ação'],A.m.map(x=>`<tr><td>${esc(rn(x.request_id))}</td><td>${esc(pn(x.professional_id))}</td><td><span class="pill ${x.status==='Aguardando avaliação'?'n':'g'}">${esc(x.status)}</span>${od(x)?' <span class="pill n">prazo de 48 h vencido</span>':''}</td><td>${ACT.includes(x.status)?`<button class="btn gh sm" onclick="reopen('${x.id}')">Reabrir pedido</button>`:''}</td></tr>`))}
+const up=async(q,ok)=>{const {error}=await q;if(error)return fail(error);if(ok)toast(ok);renderAdmin()};
+const verify=(id,v)=>up(db.from('professionals').update({crp_verified:v}).eq('id',id));
+const socialDone=id=>up(db.from('requests').update({social_status:'Orientada'}).eq('id',id));
+const reopen=id=>{if(confirm('Encerrar este encaminhamento e devolver o pedido à fila?'))up(db.from('matches').update({status:'Expirado'}).eq('id',id),'Pedido devolvido à fila.')};
+function waBtn(x){const d=(x.contact||'').replace(/\D/g,'');if(d.length<10||!x.token)return '';const n=d.length<=11?'55'+d:d;const base=location.href.split('#')[0]+'#p='+x.token;const acc=A.m.some(m=>m.request_id===x.id&&m.status==='Profissional aceitou');
+const t=acc?`Olá, ${x.first_name}! Um profissional aceitou receber você na Rede de Cuidado. Acesse seu link para confirmar: ${base}`:`Olá, ${x.first_name}! Recebemos seu pedido na Rede de Cuidado. Acompanhe pelo seu link: ${base}`;
+return `<a class="btn gh sm" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${n}?text=${encodeURIComponent(t)}">WhatsApp</a>`}
+async function match(id){const r=A.r.find(x=>x.id===id);
+const el=A.p.filter(p=>{const on=p.format!=='Presencial'&&r.format!=='Presencial';return p.crp_verified&&p.slots_left>0&&!A.m.some(k=>k.request_id===id&&k.professional_id===p.id)&&Math.min(...p.prices)<=r.budget_max&&(p.format==='Online e presencial'||p.format===r.format||r.format==='Indiferente')&&(p.city===r.city||on)})
+.map(p=>({p,s:(['Flexível',r.availability].includes(p.availability)||r.availability==='Flexível'?2:0)+(p.city===r.city?1:0)+(Math.min(...p.prices)===0?.5:0)+(p.solidary_every?.3:0)})).sort((a,b)=>b.s-a.s);
+if(!el.length)return toast('Nenhum profissional verificado, compatível e com vaga.');
+const p=el[0].p;const {error}=await db.from('matches').insert({request_id:id,professional_id:p.id});if(error)return fail(error);
+await db.from('requests').update({status:'Encaminhamento proposto'}).eq('id',id);toast('Convite enviado ao painel de '+p.name+'.');renderAdmin()}
+if(ONLINE_ONLY)document.body.classList.add('online');renderNav();checkHash();
+</script>
+</body>
+</html>
