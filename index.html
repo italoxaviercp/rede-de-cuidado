@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rede de Cuidado — v0.8</title>
+<title>Rede de Cuidado — v0.9</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
 :root{--ink:#203332;--muted:#657674;--teal:#286b65;--teal2:#dcece8;--cream:#f7f7f1;--line:#e2e9e5}
@@ -59,7 +59,7 @@ body.online .geo{display:none}.toast{position:fixed;bottom:20px;left:50%;transfo
 </main>
 <div class="toast" id="toast"></div>
 <script>
-const URL_='https://qxazztcqqshbujnlexly.supabase.co',KEY='sb_publishable_QMFD5gWUVA0D5d2Ahi-ybQ_ptGkM07H';
+const URL_='https://evznaovdicgqwknopfwd.supabase.co',KEY='sb_publishable_TdhI-LS56dCgWkEe73CbJg_4uyphDcb';
 const db=supabase.createClient(URL_,KEY);
 const $=id=>document.getElementById(id);let me=null,cur='inicio',rec=false,tokenP=null;const ONLINE_ONLY=true;const STAFF=['admin','curador','assistente_social'];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
