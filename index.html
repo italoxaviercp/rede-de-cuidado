@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rede de Cuidado — v0.9</title>
+<title>Rede de Cuidado — v1.1</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
 :root{--ink:#203332;--muted:#657674;--teal:#286b65;--teal2:#dcece8;--cream:#f7f7f1;--line:#e2e9e5}
@@ -34,7 +34,7 @@ body.online .geo{display:none}.toast{position:fixed;bottom:20px;left:50%;transfo
 <div class="crisis" id="crisis">Em crise ou risco imediato? Ligue <b>188</b> (CVV, 24h, gratuito) ou <b>192</b> (SAMU).</div>
 <header><div class="nav"><div class="brand"><div class="mark">✳</div>Rede de Cuidado</div><nav id="nav"></nav></div></header>
 <main>
-<section class="page on" id="inicio"><div class="hero"><div class="eyebrow">Cuidado acessível • Sorocaba e região</div><h1>Um caminho mais simples até o cuidado psicológico.</h1><p class="sub" style="max-width:620px;font-size:17px">Aproximamos adultos com dificuldade financeira de profissionais de Psicologia com disponibilidade para atendimento gratuito ou a valor social. Também ajudamos com orientação social.</p><div class="row" style="margin-top:22px"><button class="btn" onclick="go('pedido')">Quero solicitar apoio</button><button class="btn sec" onclick="go('prof')">Sou profissional</button></div></div>
+<section class="page on" id="inicio"><div class="hero"><div class="eyebrow">Cuidado acessível • Atendimento online</div><h1>Um caminho mais simples até o cuidado psicológico.</h1><p class="sub" style="max-width:620px;font-size:17px">Aproximamos adultos que buscam apoio psicológico de profissionais de Psicologia que oferecem atendimento online, com valores que vão do gratuito ao convencional, definidos por cada profissional. Priorizamos quem tem dificuldade financeira e também ajudamos com orientação social.</p><div class="row" style="margin-top:22px"><button class="btn" onclick="go('pedido')">Quero solicitar apoio</button><button class="btn sec" onclick="go('prof')">Sou profissional</button></div></div>
 <div class="notice"><strong>Importante:</strong> esta plataforma faz encaminhamento administrativo. Não é atendimento clínico nem serviço de emergência. Não escreva relatos de saúde nos campos.</div></section>
 
 <section class="page" id="pedido"><div class="eyebrow">Pessoa interessada</div><h2>Solicitar apoio</h2><p class="sub">Informe só o necessário. Não descreva diagnóstico nem relato clínico. Campos com * são obrigatórios.</p>
@@ -43,7 +43,7 @@ body.online .geo{display:none}.toast{position:fixed;bottom:20px;left:50%;transfo
 <div class="f"><label>Faixa etária (maiores de 18 anos) *</label><select name="age_range" required><option value="">Selecione</option><option>18–24</option><option>25–34</option><option>35–44</option><option>45–59</option><option>60+</option></select></div>
 <div class="f geo"><label>Município</label><select name="city"><option>Sorocaba</option><option>Votorantim</option><option>Araçoiaba da Serra</option><option>Itu</option><option>Salto de Pirapora</option><option>Outro município da região</option></select></div>
 <div class="f geo"><label>Formato preferido</label><select name="format"><option>Online</option><option>Presencial</option><option>Indiferente</option></select></div>
-<div class="f"><label>Valor possível por sessão *</label><select name="budget_max" required><option value="">Selecione</option><option value="0">Gratuito</option><option value="15">Até R$ 15</option><option value="30">Até R$ 30</option><option value="50">Até R$ 50</option><option value="100">Até R$ 100</option></select></div>
+<div class="f"><label>Valor possível por sessão *</label><select name="budget_max" required><option value="">Selecione</option><option value="0">Gratuito</option><option value="15">Até R$ 15</option><option value="30">Até R$ 30</option><option value="50">Até R$ 50</option><option value="100">Até R$ 100</option><option value="150">Até R$ 150</option><option value="200">Até R$ 200</option><option value="300">Até R$ 300</option><option value="999">Qualquer valor</option></select><span class="hint">Escolha o que cabe no seu orçamento. As vagas gratuitas e de menor valor ficam reservadas a quem mais precisa.</span></div>
 <div class="f"><label>Melhor período para atendimento *</label><select name="availability" required><option value="">Selecione</option><option>Manhã</option><option>Tarde</option><option>Noite</option><option>Flexível</option></select></div>
 <div class="f"><label>Precisa também de orientação social? (opcional)</label><select name="social"><option>Não</option><option>Sim — benefícios e documentos (CRAS, CadÚnico)</option><option>Sim — alimentação, moradia ou trabalho</option><option>Sim — outro assunto</option></select></div>
 <div class="f"><label>WhatsApp com DDD *</label><input name="contact" id="ct" type="tel" required placeholder="(15) 99999-9999"><span class="hint">Só a equipe vê. O profissional só recebe depois que você confirmar o encaminhamento.</span></div>
@@ -64,7 +64,7 @@ const db=supabase.createClient(URL_,KEY);
 const $=id=>document.getElementById(id);let me=null,cur='inicio',rec=false,tokenP=null;const ONLINE_ONLY=true;const STAFF=['admin','curador','assistente_social'];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const v=crypto.getRandomValues(new Uint8Array(1))[0]&15;return(c==='x'?v:(v&3|8)).toString(16)});
-const lbl=n=>n===0?'Gratuito':'Até R$ '+n;
+const lbl=n=>n===0?'Gratuito':n===999?'Qualquer valor':'Até R$ '+n;
 const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',4000)};
 const fail=(e,m)=>{console.error(e);toast((m||'Erro')+': '+(e.message||e))};
 function go(id){cur=id;$('crisis').style.display=(id==='inicio'||id==='pedido'||id==='paciente')?'block':'none';document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===id));renderNav();if(id==='prof')renderProf();if(id==='paciente')renderPaciente();if(id==='gestao')renderAdmin();scrollTo(0,0)}
@@ -100,7 +100,7 @@ if(!me.prof){b.innerHTML=`<h3 style="margin-top:0">Complete seu cadastro</h3><di
 <div class="f"><label>Nome</label><input name="name" required></div><div class="f"><label>CRP</label><input name="crp" placeholder="06/00000" required></div>
 <div class="f geo"><label>Município de referência</label><select name="city"><option>Sorocaba</option><option>Votorantim</option><option>Araçoiaba da Serra</option><option>Itu</option><option>Atende toda a região online</option></select></div>
 <div class="f geo"><label>Formato oferecido</label><select name="format"><option>Online</option><option>Presencial</option><option>Online e presencial</option></select></div>
-<div class="f full"><label>Valores de sessão que você oferece (marque um ou mais)</label><div class="row">${[0,15,30,50,100].map(n=>`<label class="check"><input type="checkbox" name="prices" value="${n}"> ${lbl(n)}</label>`).join('')}</div></div>
+<div class="f full"><label>Valores de sessão que você oferece (marque um ou mais)</label><div class="row">${[0,15,30,50,100,150,200,300].map(n=>`<label class="check"><input type="checkbox" name="prices" value="${n}"> ${lbl(n)}</label>`).join('')}</div></div>
 <div class="f"><label>Sessão solidária de 30 min (gratuita)</label><select name="solidary_every"><option value="">Não ofereço por enquanto</option><option value="4">1 a cada 4 sessões</option><option value="6">1 a cada 6</option><option value="8">1 a cada 8</option><option value="10">1 a cada 10</option></select></div>
 <div class="f"><label>Vagas sociais agora</label><select name="slots_left"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
 <div class="f"><label>Disponibilidade</label><select name="availability"><option>Manhã</option><option>Tarde</option><option>Noite</option><option>Flexível</option></select></div></div><br><button class="btn" type="submit">Salvar cadastro</button></form>`;
@@ -143,9 +143,10 @@ const reopen=id=>{if(confirm('Encerrar este encaminhamento e devolver o pedido �
 function waBtn(x){const d=(x.contact||'').replace(/\D/g,'');if(d.length<10||!x.token)return '';const n=d.length<=11?'55'+d:d;const base=location.href.split('#')[0]+'#p='+x.token;const acc=A.m.some(m=>m.request_id===x.id&&m.status==='Profissional aceitou');
 const t=acc?`Olá, ${x.first_name}! Um profissional aceitou receber você na Rede de Cuidado. Acesse seu link para confirmar: ${base}`:`Olá, ${x.first_name}! Recebemos seu pedido na Rede de Cuidado. Acompanhe pelo seu link: ${base}`;
 return `<a class="btn gh sm" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${n}?text=${encodeURIComponent(t)}">WhatsApp</a>`}
+const gap=(p,B)=>{const f=Math.max(...p.prices.filter(x=>x<=B));return B===999?-f:B-f};
 async function match(id){const r=A.r.find(x=>x.id===id);
 const el=A.p.filter(p=>{const on=p.format!=='Presencial'&&r.format!=='Presencial';return p.crp_verified&&p.slots_left>0&&!A.m.some(k=>k.request_id===id&&k.professional_id===p.id)&&Math.min(...p.prices)<=r.budget_max&&(p.format==='Online e presencial'||p.format===r.format||r.format==='Indiferente')&&(p.city===r.city||on)})
-.map(p=>({p,s:(['Flexível',r.availability].includes(p.availability)||r.availability==='Flexível'?2:0)+(p.city===r.city?1:0)+(Math.min(...p.prices)===0?.5:0)+(p.solidary_every?.3:0)})).sort((a,b)=>b.s-a.s);
+.map(p=>({p,s:(['Flexível',r.availability].includes(p.availability)||r.availability==='Flexível'?2:0)+(p.city===r.city?1:0)+(p.solidary_every?.3:0),g:gap(p,r.budget_max)})).sort((a,b)=>a.g-b.g||b.s-a.s);
 if(!el.length)return toast('Nenhum profissional verificado, compatível e com vaga.');
 const p=el[0].p;const {error}=await db.from('matches').insert({request_id:id,professional_id:p.id});if(error)return fail(error);
 await db.from('requests').update({status:'Encaminhamento proposto'}).eq('id',id);toast('Convite enviado ao painel de '+p.name+'.');renderAdmin()}
